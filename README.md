@@ -10,6 +10,8 @@
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white)](https://python.org)
 [![Shell](https://img.shields.io/badge/shell-bash-4eaa25?style=flat-square&logo=gnubash&logoColor=white)](https://gnu.org/software/bash)
 
+*También disponible en [Español](README.es.md)*
+
 </div>
 
 ---
