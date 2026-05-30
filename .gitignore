@@ -1,0 +1,11 @@
+# Backups created by install.sh
+*.bak.*
+
+# macOS
+.DS_Store
+
+# Editor artifacts
+*.swp
+*.swo
+.idea/
+.vscode/

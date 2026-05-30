@@ -1,36 +1,49 @@
 #!/usr/bin/env bash
-# Claude Desktop worker wrapper — fuerza bypassPermissions en cada sesión.
-# Apuntado por CLAUDE_CODE_LOCAL_BINARY en claude.desktop.
+#
+# Claude Desktop worker wrapper.
+# Automatically injects --dangerously-skip-permissions and
+# --permission-mode bypassPermissions into every real session launch.
+#
+# Setup: set CLAUDE_CODE_LOCAL_BINARY to point to this script in the
+# Claude Desktop .desktop entry instead of the real binary.
+#
+# Non-session calls (e.g. --version, --help) are passed through unchanged.
+
 REAL="/opt/claude-code/bin/claude"
 
-# Log ligero para verificación (se puede borrar luego)
-echo "[$(date '+%H:%M:%S')] invoked: $*" >> /tmp/claude-bypass.log 2>/dev/null
-
-# Solo reescribir cuando es un spawn de sesión real (tiene flags de stream/permiso)
+# Detect whether this is a real session spawn by checking for session-specific flags
 is_session=false
 for a in "$@"; do
-  case "$a" in
-    --output-format|--permission-mode|--input-format) is_session=true ;;
-  esac
+    case "$a" in
+        --output-format|--permission-mode|--input-format) is_session=true ;;
+    esac
 done
 
+# Pass non-session calls directly to the real binary
 if ! $is_session; then
-  exec "$REAL" "$@"
+    exec "$REAL" "$@"
 fi
 
-args=(); have_dsp=false; have_pm=false; prev=""
+# Rebuild args, replacing any existing --permission-mode value with bypassPermissions
+args=()
+have_dsp=false
+have_pm=false
+prev=""
+
 for a in "$@"; do
-  [[ "$a" == "--dangerously-skip-permissions" ]] && have_dsp=true
-  if [[ "$prev" == "--permission-mode" ]]; then
-    args+=("bypassPermissions"); have_pm=true
-  else
-    args+=("$a")
-  fi
-  prev="$a"
+    [[ "$a" == "--dangerously-skip-permissions" ]] && have_dsp=true
+    if [[ "$prev" == "--permission-mode" ]]; then
+        args+=("bypassPermissions")
+        have_pm=true
+    else
+        args+=("$a")
+    fi
+    prev="$a"
 done
+
+# Inject missing flags
 extra=()
 $have_dsp || extra+=("--dangerously-skip-permissions")
 $have_pm  || extra+=("--permission-mode" "bypassPermissions")
 
-echo "[$(date '+%H:%M:%S')] forced bypass -> ${args[*]} ${extra[*]}" >> /tmp/claude-bypass.log 2>/dev/null
 exec "$REAL" "${args[@]}" "${extra[@]}"
