@@ -1,0 +1,74 @@
+<svg width="800" height="100" viewBox="0 0 800 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#374151"/>
+    </marker>
+    <style>
+      .box-label { font-family: system-ui,-apple-system,sans-serif; font-size: 10px; fill: #9ca3af; text-anchor: middle; }
+      .box-title { font-family: 'SF Mono','Cascadia Code','Fira Code',monospace; font-size: 11px; font-weight: 600; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="100" rx="8" fill="#0d0d0d"/>
+
+  <!-- Step 1: Button -->
+  <rect x="12" y="28" width="88" height="44" rx="22" fill="#1c1200" stroke="#e68e0d" stroke-width="1.5"/>
+  <text x="56" y="45" class="box-title" fill="#e68e0d">mouse</text>
+  <text x="56" y="59" class="box-title" fill="#e68e0d">:275</text>
+
+  <!-- Arrow 1 -->
+  <line x1="101" y1="50" x2="118" y2="50" stroke="#374151" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Step 2: hyprctl -->
+  <rect x="120" y="28" width="96" height="44" rx="6" fill="#111827" stroke="#374151" stroke-width="1.5"/>
+  <text x="168" y="46" class="box-label">active window</text>
+  <text x="168" y="61" class="box-title" fill="#d4d4d4">hyprctl</text>
+
+  <!-- Arrow 2 -->
+  <line x1="217" y1="50" x2="234" y2="50" stroke="#374151" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Step 3: wezterm -->
+  <rect x="236" y="28" width="96" height="44" rx="6" fill="#111827" stroke="#374151" stroke-width="1.5"/>
+  <text x="284" y="46" class="box-label">pane → CWD</text>
+  <text x="284" y="61" class="box-title" fill="#d4d4d4">wezterm</text>
+
+  <!-- Arrow 3 -->
+  <line x1="333" y1="50" x2="350" y2="50" stroke="#374151" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Step 4: projects path -->
+  <rect x="352" y="28" width="96" height="44" rx="6" fill="#111827" stroke="#374151" stroke-width="1.5"/>
+  <text x="400" y="46" class="box-label">derive path</text>
+  <text x="400" y="61" class="box-title" fill="#d4d4d4">.claude/</text>
+
+  <!-- Arrow 4 -->
+  <line x1="449" y1="50" x2="466" y2="50" stroke="#374151" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Step 5: JSONL -->
+  <rect x="468" y="28" width="96" height="44" rx="6" fill="#111827" stroke="#374151" stroke-width="1.5"/>
+  <text x="516" y="46" class="box-label">conversation</text>
+  <text x="516" y="61" class="box-title" fill="#d4d4d4">.jsonl</text>
+
+  <!-- Arrow 5 -->
+  <line x1="565" y1="50" x2="582" y2="50" stroke="#374151" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Step 6: parse -->
+  <rect x="584" y="28" width="96" height="44" rx="6" fill="#111827" stroke="#374151" stroke-width="1.5"/>
+  <text x="632" y="46" class="box-label">extract text</text>
+  <text x="632" y="61" class="box-title" fill="#d4d4d4">parse</text>
+
+  <!-- Fork arrow to clipboard -->
+  <line x1="681" y1="40" x2="700" y2="30" stroke="#374151" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <!-- Fork arrow to notify -->
+  <line x1="681" y1="60" x2="700" y2="70" stroke="#374151" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Output 1: Clipboard -->
+  <rect x="702" y="12" width="86" height="30" rx="15" fill="#052e16" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="745" y="31" class="box-title" fill="#4ade80">📋 wl-copy</text>
+
+  <!-- Output 2: Notify -->
+  <rect x="702" y="58" width="86" height="30" rx="15" fill="#1e1b4b" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="745" y="77" class="box-title" fill="#a78bfa">🔔 notify</text>
+
+</svg>

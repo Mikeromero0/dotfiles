@@ -1,0 +1,86 @@
+<svg width="800" height="240" viewBox="0 0 800 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+  <!-- Outer container -->
+  <rect width="800" height="240" rx="10" fill="#0d0d0d"/>
+
+  <!-- Title bar -->
+  <rect width="800" height="36" rx="10" fill="#1c1c1c"/>
+  <rect y="18" width="800" height="18" fill="#1c1c1c"/>
+
+  <!-- Separator -->
+  <line x1="0" y1="36" x2="800" y2="36" stroke="#2a2a2a" stroke-width="1"/>
+
+  <!-- Traffic lights -->
+  <circle cx="22" cy="18" r="6" fill="#ff5f57"/>
+  <circle cx="44" cy="18" r="6" fill="#febc2e"/>
+  <circle cx="66" cy="18" r="6" fill="#28c840"/>
+
+  <!-- Window title -->
+  <text x="400" y="18"
+        font-family="'SF Mono','Cascadia Code','Fira Code','Courier New',monospace"
+        font-size="12" fill="#4a4a4a" text-anchor="middle" dominant-baseline="central">~/dotfiles — bash</text>
+
+  <!-- Subtle warm glow -->
+  <defs>
+    <radialGradient id="glow" cx="10%" cy="100%" r="45%">
+      <stop offset="0%" stop-color="#e68e0d" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#e68e0d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect y="36" width="800" height="204" fill="url(#glow)"/>
+
+  <!-- $ ls bin/ -->
+  <text x="24" y="56"
+        font-family="'SF Mono','Cascadia Code','Fira Code','Courier New',monospace"
+        font-size="13">
+    <tspan fill="#f97316">$</tspan><tspan fill="#d4d4d4"> ls bin/</tspan>
+  </text>
+
+  <!-- filenames -->
+  <text x="24" y="74"
+        font-family="'SF Mono','Cascadia Code','Fira Code','Courier New',monospace"
+        font-size="13" fill="#e68e0d">claude-bypass   claude-copy-response   mouse-dpi-daemon   mouse-restore</text>
+
+  <!-- $ bash install.sh -->
+  <text x="24" y="99"
+        font-family="'SF Mono','Cascadia Code','Fira Code','Courier New',monospace"
+        font-size="13">
+    <tspan fill="#f97316">$</tspan><tspan fill="#d4d4d4"> bash install.sh</tspan>
+  </text>
+
+  <!-- Checking dependencies -->
+  <text x="24" y="124"
+        font-family="'SF Mono','Cascadia Code','Fira Code','Courier New',monospace"
+        font-size="13" font-weight="bold" fill="#67e8f9">▸ Checking dependencies</text>
+
+  <!-- check marks -->
+  <text x="24" y="142"
+        font-family="'SF Mono','Cascadia Code','Fira Code','Courier New',monospace"
+        font-size="13" fill="#4ade80">  ✓  wl-copy   ·   ✓  notify-send   ·   ✓  python3</text>
+
+  <!-- Installing scripts -->
+  <text x="24" y="160"
+        font-family="'SF Mono','Cascadia Code','Fira Code','Courier New',monospace"
+        font-size="13" font-weight="bold" fill="#67e8f9">▸ Installing scripts</text>
+
+  <text x="24" y="178"
+        font-family="'SF Mono','Cascadia Code','Fira Code','Courier New',monospace"
+        font-size="13" fill="#4ade80">  ✓  ~/.local/bin/claude-copy-response</text>
+
+  <text x="24" y="196"
+        font-family="'SF Mono','Cascadia Code','Fira Code','Courier New',monospace"
+        font-size="13" fill="#4ade80">  ✓  ~/.local/bin/mouse-dpi-daemon</text>
+
+  <!-- Done line -->
+  <text x="24" y="220"
+        font-family="'SF Mono','Cascadia Code','Fira Code','Courier New',monospace"
+        font-size="13">
+    <tspan fill="#4ade80" font-weight="bold">Done.</tspan>
+    <tspan fill="#4a4a4a">  Reload Hyprland: </tspan>
+    <tspan fill="#e68e0d">hyprctl reload</tspan>
+  </text>
+
+  <!-- Blinking cursor -->
+  <rect x="330" y="208" width="8" height="14" fill="#d4d4d4" opacity="0.75"/>
+
+</svg>
