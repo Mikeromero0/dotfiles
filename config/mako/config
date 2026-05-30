@@ -1,0 +1,10 @@
+include=~/.local/share/omarchy/default/mako/core.ini
+include=~/.local/state/omarchy/toggles/mako.ini
+
+text-color=#bebebe
+border-color=#e68e0d
+background-color=#121212
+default-timeout=3000
+
+[urgency=critical]
+default-timeout=0

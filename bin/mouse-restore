@@ -1,0 +1,8 @@
+#!/bin/bash
+# Restaura la configuración completa del SteelSeries Aerox 3 Wireless
+# Correr después de cualquier rivalcfg -r o cambio de puerto USB
+
+rivalcfg -s "800, 1400"
+rivalcfg -p 1000
+systemctl --user restart mouse-dpi.service
+notify-send -u low -t 3000 "Mouse restaurado" "DPI: 800/1400 · Polling: 1000Hz"

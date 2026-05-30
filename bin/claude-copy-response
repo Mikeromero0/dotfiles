@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+import json
+import os
+import subprocess
+import sys
+import re
+from urllib.parse import urlparse
+
+DEBUG = "--debug" in sys.argv
+
+def debug(message):
+    if DEBUG:
+        print(message, file=sys.stderr)
+
+def get_active_window():
+    try:
+        out = subprocess.check_output(["hyprctl", "-j", "activewindow"])
+        return json.loads(out)
+    except Exception:
+        return {}
+
+def normalize_title(title):
+    title = re.sub(r"[^\w\s/-]+", " ", title.lower())
+    title = re.sub(r"\s+", " ", title).strip()
+    return title
+
+def file_url_to_path(raw_cwd):
+    if raw_cwd.startswith("file://"):
+        return urlparse(raw_cwd).path
+    return raw_cwd or None
+
+def score_pane_for_window(pane, active_title):
+    active_norm = normalize_title(active_title)
+    title_norm = normalize_title(pane.get("window_title") or pane.get("title") or "")
+    if not active_norm or not title_norm:
+        return 0
+
+    if active_norm == title_norm:
+        score = 100
+    elif active_norm in title_norm or title_norm in active_norm:
+        score = 75
+    else:
+        active_words = set(active_norm.split())
+        title_words = set(title_norm.split())
+        score = len(active_words & title_words) * 10
+
+    if pane.get("is_active"):
+        score += 5
+    return score
+
+def get_wezterm_cwd_for_focused_window(active_title):
+    """Match the focused WezTerm window to a pane and return its CWD."""
+    try:
+        out = subprocess.check_output(["wezterm", "cli", "list", "--format", "json"])
+        panes = json.loads(out)
+        best = None
+        best_score = 0
+        for pane in panes:
+            score = score_pane_for_window(pane, active_title)
+            if score > best_score:
+                best = pane
+                best_score = score
+        if best and best_score >= 20:
+            path = file_url_to_path(best.get("cwd", ""))
+            debug(f"matched wezterm pane score={best_score} title={best.get('window_title')} cwd={path}")
+            return path
+    except Exception:
+        pass
+    return None
+
+def claude_project_dir_for_cwd(cwd):
+    base = os.path.expanduser("~/.claude/projects")
+    if not cwd or not os.path.isdir(base):
+        return None
+
+    key = cwd.replace("/", "-").lstrip("-") if cwd != "/" else "-"
+    return os.path.join(base, "-" + key)
+
+def child_project_dirs_for_cwd(cwd):
+    base = os.path.expanduser("~/.claude/projects")
+    if not cwd or not os.path.isdir(base):
+        return []
+
+    key = cwd.replace("/", "-").lstrip("-") if cwd != "/" else "-"
+    prefix = "-" + key + "-"
+    candidates = []
+
+    try:
+        for name in os.listdir(base):
+            path = os.path.join(base, name)
+            if os.path.isdir(path) and name.startswith(prefix):
+                candidates.append(path)
+    except Exception:
+        pass
+
+    return candidates
+
+def newest_jsonl_from_dirs(directories):
+    files = []
+    for directory in directories:
+        try:
+            for name in os.listdir(directory):
+                if name.endswith(".jsonl"):
+                    path = os.path.join(directory, name)
+                    files.append((os.path.getmtime(path), path))
+        except Exception:
+            pass
+    return sorted(files)[-1][1] if files else None
+
+def find_active_jsonl():
+    # Primary: match focused WezTerm window → CWD → projects path
+    active_window = get_active_window()
+    active_title = active_window.get("title", "")
+    if active_title:
+        cwd = get_wezterm_cwd_for_focused_window(active_title)
+        if cwd:
+            exact_dir = claude_project_dir_for_cwd(cwd)
+            jsonl = newest_jsonl_from_dirs([exact_dir] if exact_dir else [])
+            if not jsonl:
+                jsonl = newest_jsonl_from_dirs(child_project_dirs_for_cwd(cwd))
+            if jsonl:
+                debug(f"selected jsonl from focused cwd={cwd}: {jsonl}")
+                return jsonl
+
+    # Fallback: most recently modified jsonl across all claude sessions
+    base = os.path.expanduser("~/.claude/projects")
+    all_files = []
+    for root, dirs, files in os.walk(base):
+        for f in files:
+            if f.endswith(".jsonl"):
+                path = os.path.join(root, f)
+                all_files.append((os.path.getmtime(path), path))
+    jsonl = sorted(all_files)[-1][1] if all_files else None
+    if jsonl:
+        debug(f"selected fallback jsonl: {jsonl}")
+    return jsonl
+
+def is_real_user_message(entry):
+    msg = entry.get("message", {})
+    if msg.get("role") != "user":
+        return False
+    content = msg.get("content", [])
+    if isinstance(content, str):
+        return True
+    if isinstance(content, list):
+        return not any(b.get("type") == "tool_result" for b in content)
+    return False
+
+def extract_last_response(jsonl_path):
+    entries = []
+    with open(jsonl_path) as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                entries.append(json.loads(line))
+            except Exception:
+                pass
+
+    last_user_idx = None
+    for i in reversed(range(len(entries))):
+        if is_real_user_message(entries[i]):
+            last_user_idx = i
+            break
+
+    if last_user_idx is None:
+        return None
+
+    text_parts = []
+    for entry in entries[last_user_idx + 1:]:
+        msg = entry.get("message", {})
+        if msg.get("role") == "assistant":
+            content = msg.get("content", [])
+            if isinstance(content, str) and content.strip():
+                text_parts.append(content)
+                continue
+            for block in content:
+                if isinstance(block, dict) and block.get("type") == "text" and block.get("text", "").strip():
+                    text_parts.append(block["text"])
+
+    return "".join(text_parts).strip() or None
+
+jsonl = find_active_jsonl()
+if not jsonl:
+    sys.exit(1)
+
+response = extract_last_response(jsonl)
+if not response:
+    sys.exit(1)
+
+subprocess.run(["wl-copy"], input=response.encode(), check=True)
+subprocess.run([
+    "notify-send", "-u", "low", "-t", "1500",
+    "-i", "edit-copy",
+    "-h", "string:x-canonical-private-synchronous:claude-copy",
+    "Claude Code", "Respuesta copiada al portapapeles",
+], check=False)

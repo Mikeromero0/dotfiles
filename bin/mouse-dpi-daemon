@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+# Escucha el reporte HID vendor del SteelSeries Aerox 3 Wireless y notifica el DPI
+# al presionar el botón DPI. El mouse manda "ad 02 <idx> ..." por su interface if04;
+# el byte 2 es el índice del preset activo (0,1,...). Lo mapeamos a los DPI reales.
+
+import os
+import time
+import subprocess
+
+HIDRAW = "/dev/input/by-id/usb-SteelSeries_SteelSeries_Aerox_3_Wireless-if04-hidraw"
+PRESETS_FILE = os.path.expanduser("~/.config/mouse-dpi/presets")
+
+def load_presets():
+    try:
+        with open(PRESETS_FILE) as f:
+            vals = [int(x) for x in f.read().split()]
+            if vals:
+                return vals
+    except Exception:
+        pass
+    return [800, 1300]
+
+def notify(dpi):
+    subprocess.run([
+        "notify-send", "-u", "low", "-t", "1500",
+        "-i", "input-mouse",
+        "-h", "string:x-canonical-private-synchronous:mouse-dpi",
+        "Mouse DPI", f"{dpi} DPI",
+    ], check=False)
+
+def read_loop(f):
+    while True:
+        data = f.read(64)
+        if not data:
+            return  # EOF: mouse desconectado
+        # Reporte de cambio de DPI: ad 02 <idx> ...
+        if len(data) >= 3 and data[0] == 0xAD and data[1] == 0x02:
+            idx = data[2]
+            presets = load_presets()
+            dpi = presets[idx] if idx < len(presets) else f"preset {idx}"
+            notify(dpi)
+
+def main():
+    while True:
+        try:
+            with open(HIDRAW, "rb", buffering=0) as f:
+                read_loop(f)
+        except (FileNotFoundError, PermissionError, OSError):
+            pass
+        time.sleep(2)  # esperar reconexión del mouse
+
+if __name__ == "__main__":
+    main()
